@@ -1,0 +1,82 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>הרזומה שלי - שאלון פתיחות</title><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"></head><body data-shell="app" data-active="my-card" data-title="הרזומה שלי"><main id="main"><div class="mc-wrap"><div id="mc-head"></div>
+<style>
+.qz-steps{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 10px;flex-wrap:wrap}
+.qz-steps li{flex:1;min-width:130px;padding:8px 12px;border-radius:10px;background:var(--line);color:var(--muted);font-weight:600;font-size:.92rem;text-align:center}
+.qz-steps li[aria-current=step]{background:var(--brand);color:#fff}
+.qz-steps li.done{background:#e0f3ea;color:var(--ok)}
+.q{border:0;padding:0;margin:0 0 20px}
+.q legend{font-weight:700;margin-bottom:8px;padding:0}
+.q .opts{display:grid;gap:4px 16px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.q .opts label{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;margin:0;font-weight:400;display:flex;gap:8px;align-items:center;cursor:pointer;background:#fff;color:var(--ink)}
+.q .opts label:has(input:checked){border-color:var(--brand);background:var(--brand-l)}
+.thanks{text-align:center;padding:30px 10px}
+.thanks .big{font-size:3rem}
+</style>
+<div id="intro" class="callout">שאלון אישי שמטרתו רק לדייק את האלגוריתם. <b>אחרי השליחה התשובות לא מוצגות ואף אחד לא יכול לראות אותן</b>, לא המועמד, לא השדכנים ולא הצד השני.</div>
+<section id="quiz" class="card" aria-labelledby="qT"><h2 id="qT" class="sr-only" style="position:absolute;left:-9999px">שאלון פתיחות</h2>
+ <div class="field" style="max-width:320px"><label for="who">מי ממלא את השאלון?</label><select id="who"><option value="self">המועמד בעצמו</option><option value="other">מישהו אחר</option></select></div>
+ <ol class="qz-steps" id="steps" aria-label="שלבי השאלון"></ol>
+ <div class="progress" id="qProg" role="progressbar" aria-label="התקדמות בשאלון" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1"><span id="qBar"></span></div>
+ <p class="muted" id="qCount" style="margin:6px 0 18px" aria-live="polite"></p>
+ <h3 id="qHead" tabindex="-1"></h3>
+ <form id="qForm" novalidate><div id="qBody"></div><p class="err" id="qErr" role="alert" hidden></p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:8px"><button type="button" class="btn ghost" id="prevBtn">→ הקודם</button><button type="submit" class="btn" id="nextBtn">הבא ←</button></div></form>
+</section>
+<section id="done" class="card thanks" hidden aria-live="polite"><div class="big" aria-hidden="true">🙏</div><h2>תודה רבה!</h2><p>התשובות התקבלו ויעזרו לנו לדייק את ההצעות עבורכם.<br>מטעמי פרטיות התשובות אינן מוצגות, ואף אחד אינו יכול לצפות בהן.</p><p class="muted" id="doneMeta"></p><button type="button" class="btn ghost sm" id="redo">מילוי מחדש</button></section>
+</div></main>
+<script src="assets/js/data.js"></script><script src="assets/js/shell.js"></script><script src="assets/js/mycard.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const P=[
+ {t:'עליי',q:[
+  ['phone','סוג הטלפון שלי',['כשר ללא אינטרנט','כשר עם סינון','סמארטפון מסונן','סמארטפון פתוח']],
+  ['me_open','כמה אני פתוח/ה לחידושים ושינויים?',['שמרני/ת מאוד','שמרני/ת במידה','מתון/ה','פתוח/ה','פתוח/ה מאוד']],
+  ['me_net','מה היחס שלי לאינטרנט ולרשתות?',['כמעט ללא שימוש','שימוש לצורכי עבודה בלבד','שימוש מסונן','שימוש חופשי']],
+  ['me_dress','איך הייתי מגדיר/ה את סגנון הלבוש שלי?',['קלאסי מאוד','קלאסי עם נגיעה אופנתית','אופנתי צנוע','מגוון לפי האירוע']],
+  ['me_circle','באיזו סביבה אני מרגיש/ה הכי בנוח?',['קהילה סגורה ומוכרת','קהילה מעורבת','סביבה מגוונת']]]},
+ {t:'על הבית שאקים',q:[
+  ['home_style','איזה אופי יהיה לבית?',['תורני מובהק','תורני עם פתיחות מבוקרת','ערכי ופתוח']],
+  ['home_tv','מה יהיה בבית מבחינת טכנולוגיה?',['ללא אינטרנט וללא מסכים','אינטרנט מסונן בלבד','מחשב לעבודה ולימוד','פתוח לפי הצורך']],
+  ['home_place','איפה הייתי רוצה לגור?',['עיר חרדית גדולה','יישוב חרדי קטן','קרוב להורים','גמיש']],
+  ['home_edu','איך הייתי רוצה לחנך את הילדים?',['מוסדות חרדיים מובהקים','מוסדות חרדיים מתונים','לפי צורכי הילד']],
+  ['home_study','מה תהיה מסגרת הלימוד והעבודה של הבית?',['לימוד תורה מלא','לימוד וחצי עבודה','עבודה וקביעת עיתים','גמיש לפי הנסיבות']]]},
+ {t:'על בן/בת הזוג העתידי',q:[
+  ['p_type','איזה סוג מועמד אני מחפש/ת?',['בן ישיבה לומד','אברך וקובע עיתים','עובד וקובע עיתים','בעל מקצוע או אקדמאי','אין העדפה']],
+  ['p_phone','איזה סוג טלפון מתאים לבן/בת הזוג?',['כשר ללא אינטרנט','כשר עם סינון','סמארטפון מסונן','לא משנה']],
+  ['p_open','איזו רמת פתיחות מתאימה לבן/בת הזוג?',['דומה לשלי בדיוק','קצת יותר שמרני/ת','קצת יותר פתוח/ה','לא משנה']],
+  ['p_sector','עד כמה הגמישות לגבי מגזר ומנהגים?',['רק מגזר זהה','מגזרים קרובים','פתוח/ה לכל המגזרים']],
+  ['p_prio','מה הכי חשוב בבן/בת הזוג?',['מידות טובות','רוחניות ולימוד','יציבות כלכלית','כימיה והומור','שאיפות משותפות']]]}
+];
+let step=0;const ans={};/* התשובות נשמרות בזיכרון בלבד ולא נשמרות בשום מקום */
+const doneKey=MC.key('openness_done');
+function render(){
+  $('#steps').innerHTML=P.map((p,i)=>'<li'+(i===step?' aria-current="step"':'')+(i<step?' class="done"':'')+'>'+(i<step?'✓ ':'')+(i+1)+'. '+p.t+'</li>').join('');
+  const pct=(step+1)/P.length*100;$('#qBar').style.width=pct+'%';$('#qProg').setAttribute('aria-valuenow',step+1);
+  $('#qCount').textContent='חלק '+(step+1)+' מתוך '+P.length;$('#qHead').textContent=P[step].t;
+  $('#qBody').innerHTML=P[step].q.map((q,i)=>'<fieldset class="q"><legend>'+(i+1)+'. '+q[1]+'</legend><div class="opts">'+q[2].map(o=>'<label><input type="radio" name="'+q[0]+'" value="'+o+'"'+(ans[q[0]]===o?' checked':'')+' required> '+o+'</label>').join('')+'</div></fieldset>').join('');
+  $('#prevBtn').style.visibility=step?'visible':'hidden';
+  $('#nextBtn').textContent=step===P.length-1?'שליחת השאלון ✓':'הבא ←';
+  $('#qErr').hidden=true;
+}
+function grab(){P[step].q.forEach(q=>{const r=document.querySelector('input[name='+q[0]+']:checked');if(r)ans[q[0]]=r.value})}
+function showDone(){
+  $('#quiz').hidden=true;$('#intro').hidden=true;$('#done').hidden=false;
+  const d=MC.S(doneKey);$('#doneMeta').textContent=d?'נשלח ב-'+new Date(d).toLocaleDateString('he-IL'):'';
+}
+$('#prevBtn').onclick=()=>{grab();step--;render();$('#qHead').focus()};
+$('#qForm').addEventListener('submit',e=>{
+  e.preventDefault();grab();
+  const miss=P[step].q.filter(q=>!ans[q[0]]);
+  if(miss.length){const er=$('#qErr');er.textContent='יש לענות על כל השאלות בחלק זה ('+miss.length+' חסרות)';er.hidden=false;const f=document.querySelector('input[name='+miss[0][0]+']');if(f)f.focus();return}
+  if(step<P.length-1){step++;render();$('#qHead').focus();window.scrollTo({top:0})}
+  else{
+    MC.S(doneKey,new Date().toISOString());/* נשמר רק תאריך שליחה, לא התשובות */
+    Object.keys(ans).forEach(k=>delete ans[k]);showDone();MC.toast('השאלון נשלח. תודה!');
+  }
+});
+$('#redo').onclick=()=>{try{localStorage.removeItem(doneKey)}catch(e){}step=0;$('#quiz').hidden=false;$('#intro').hidden=false;$('#done').hidden=true;render()};
+MC.head('openness');
+if(MC.S(doneKey))showDone();else render();
+})();
+</script></body></html>

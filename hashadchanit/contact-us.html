@@ -1,0 +1,13 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>צור קשר</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/public.css"></head><body data-shell="public" data-active="contact-us" data-title="צור קשר"><main id="main">
+<div class="page-head"><div class="container"><h1>צור קשר</h1><p>נשמח לענות על כל שאלה. מענה בדרך כלל תוך יום עסקים.</p></div></div>
+<section class="section"><div class="container"><div class="grid c2" style="align-items:start">
+<div class="card"><h2>פרטי התקשרות</h2><p>☎ <a href="tel:036000000">03-600-0000</a></p><p>✉ <a href="mailto:info@example.com">info@example.com</a></p><p>🕘 א'-ה' 9:00-18:00, ו' וערבי חג עד 12:00</p><p class="muted">שאלות נפוצות נמצאות ב<a href="user-guide.html">איך זה עובד?</a> וב<a href="subscriptions.html">תוכנית השותפים</a>.</p></div>
+<div class="card"><h2>טופס פנייה</h2><form id="f" novalidate><div class="field"><label class="req" for="nm">שם מלא</label><input id="nm" required autocomplete="name"><div class="err" id="e-nm"></div></div><div class="row"><div class="field"><label class="req" for="em">אימייל</label><input id="em" type="email" required autocomplete="email"><div class="err" id="e-em"></div></div><div class="field"><label for="ph">טלפון</label><input id="ph" type="tel" autocomplete="tel"></div></div><div class="field"><label for="sb">נושא</label><select id="sb"><option>שאלה כללית</option><option>בעיה טכנית</option><option>חיוב ומנויים</option><option>שדכנים ויועצים</option><option>אחר</option></select></div><div class="field"><label class="req" for="ms">הודעה</label><textarea id="ms" rows="5" required></textarea><div class="err" id="e-ms"></div></div><button class="btn" type="submit">שליחה</button></form></div>
+</div></div></section>
+</main><script src="assets/js/data.js"></script><script src="assets/js/shell.js"></script>
+<script>
+function chk(id,ok,msg){var i=document.getElementById(id);document.getElementById("e-"+id).textContent=ok?"":msg;i.setAttribute("aria-invalid",!ok);return ok}
+document.getElementById("f").onsubmit=function(e){e.preventDefault();
+  var a=chk("nm",nm.value.trim().length>1,"נא להזין שם מלא"),b=chk("em",/^\S+@\S+\.\S+$/.test(em.value.trim()),"כתובת אימייל לא תקינה"),c=chk("ms",ms.value.trim().length>=10,"נא לכתוב הודעה (לפחות 10 תווים)");
+  if(a&&b&&c){this.reset();HS.toast("הפנייה נשלחה. נחזור אליך בהקדם")}};
+</script></body></html>

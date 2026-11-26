@@ -1,0 +1,36 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>היסטוריית הצעות</title><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/personal.css"></head><body data-shell="app" data-active="suggestions-history" data-title="היסטוריית הצעות"><main id="main">
+<div class="pg-head"><div><h1>היסטוריית הצעות</h1><p>כל ההצעות שטופלו בעבר והסטטוס שלהן.</p></div><a class="btn ghost sm" href="suggestions.html">חזרה להצעות</a></div>
+<div class="tbl-wrap"><table>
+<caption class="muted" style="text-align:right;padding:10px 14px;caption-side:top">היסטוריית הצעות לפי מספר, תאריך, גיל וסטטוס</caption>
+<thead><tr><th scope="col">מספר</th><th scope="col">תאריך</th><th scope="col">גיל</th><th scope="col">סטטוס</th><th scope="col">רזומה</th><th scope="col">פידבק</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+</main><script src="assets/js/data.js"></script><script src="assets/js/shell.js"></script><script src="assets/js/personal.js"></script>
+<script>
+(function(){
+const D=HSDATA,P=HSP,esc=HS.esc;
+const BADGE={'אנחנו דחינו להמשך':'warn','הצד השני דחה להמשך':'warn','אנחנו הורדנו':'bad','הצד השני הוריד':'bad','ביקשתי השלמת פרטים':'gold','הצד השני ביקש השלמת פרטים':'gold'};
+let FB=P.load('hs_feedback',{});
+const rows=document.getElementById('rows');
+function render(){
+  rows.innerHTML=D.history.map(h=>'<tr><td>#'+h.num+'</td><td>'+h.date.split('-').reverse().join('/')+'</td><td>'+h.age+'</td><td><span class="badge '+(BADGE[h.status]||'')+'">'+esc(h.status)+'</span></td>'+
+   '<td><button class="btn ghost sm" data-r="'+h.num+'" type="button">'+(h.revealed?'לרזומה המלא':'לרזומה')+'</button></td>'+
+   '<td><button class="btn ghost sm" data-f="'+h.num+'" type="button">'+(FB[h.num]?'★ '+FB[h.num].stars+' עריכת פידבק':'תנו פידבק על השדכן')+'</button></td></tr>').join('');
+}
+rows.addEventListener('click',e=>{
+  const r=e.target.closest('[data-r]'),f=e.target.closest('[data-f]');
+  if(r){const h=D.history.find(x=>x.num==r.dataset.r);
+    HS.toast(h.revealed?'הרזומה המלא של הצעה '+h.num+' נפתח (הדגמה)':'הרזומה האנונימי של הצעה '+h.num+'. הפרטים המלאים לא נחשפו')}
+  if(f){const n=f.dataset.f,cur=FB[n]||{stars:0,text:''};
+    P.modal({title:'פידבק על השדכן, הצעה #'+n,body:
+     '<form id="ff"><fieldset style="border:0;padding:0;margin:0 0 12px"><legend style="font-weight:600;margin-bottom:4px">דירוג</legend><div class="stars">'+
+     [5,4,3,2,1].map(i=>'<input type="radio" name="st" id="s'+i+'" value="'+i+'"'+(cur.stars==i?' checked':'')+'><label for="s'+i+'" title="'+i+' כוכבים" aria-label="'+i+' כוכבים">★</label>').join('')+
+     '</div></fieldset><div class="field"><label for="ftxt">תגובה</label><textarea id="ftxt" rows="4" maxlength="500" placeholder="איך היה הליווי?">'+esc(cur.text)+'</textarea></div>'+
+     '<div class="m-actions"><button class="btn" type="submit">שליחה</button><button class="btn ghost" type="button" data-close>ביטול</button></div></form>',
+     mount(box,close){box.querySelector('#ff').onsubmit=ev=>{ev.preventDefault();
+       const s=box.querySelector('input[name=st]:checked');
+       if(!s){HS.toast('נא לבחור דירוג');return}
+       FB[n]={stars:+s.value,text:box.querySelector('#ftxt').value};P.save('hs_feedback',FB);close();HS.toast('תודה על הפידבק');render()}}});}
+});
+render();
+})();
+</script></body></html>

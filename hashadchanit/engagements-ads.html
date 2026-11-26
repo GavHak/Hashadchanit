@@ -1,0 +1,42 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>מאורסים ומודעות מזל טוב</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/public.css"></head><body data-shell="public" data-active="engagements-ads" data-title="מאורסים ומודעות מזל טוב"><main id="main">
+<div class="page-head"><div class="container"><h1>מאורסים ומודעות מזל טוב</h1><p>שמחים עם כל זוג שהתארס. צרו מודעה מעוצבת לשיתוף עם המשפחה והחברים. <a href="mazal-tov.html">לעמוד "מזל טוב" ולבקשת הטבה</a></p></div></div>
+<section class="section"><div class="container"><div class="section-title"><h2>המאורסים האחרונים</h2></div><ul class="eng-list" id="engList"></ul></div></section>
+<section class="section alt"><div class="container"><div class="section-title"><h2>יצירת מודעת מאורסים</h2><p>מלאו את הפרטים וקבלו מודעה להורדה או להדפסה</p></div>
+<div class="grid c2" style="align-items:start">
+<form class="card" id="adForm" novalidate><div class="row"><div class="field"><label class="req" for="gName">שם החתן</label><input id="gName" required placeholder="למשל: יוסף כהן"></div><div class="field"><label class="req" for="bName">שם הכלה</label><input id="bName" required placeholder="למשל: דבורה לוי"></div></div><div class="row"><div class="field"><label for="aCity">עיר</label><input id="aCity" placeholder="בני ברק"></div><div class="field"><label for="aDate">תאריך האירוסין</label><input id="aDate" type="date"></div></div><div class="field"><label for="aMsg">ברכה (אופציונלי)</label><input id="aMsg" maxlength="60" placeholder="מזל טוב ובשעה טובה ומוצלחת!"></div><div class="field"><label for="aTheme">צבעים</label><select id="aTheme"><option value="0">בורדו וזהב</option><option value="1">כחול ולבן</option><option value="2">ירוק ושמפניה</option></select></div><div class="err" id="adErr" role="alert"></div><button class="btn" type="submit">יצירת מודעה</button></form>
+<div class="card" id="adBox" style="text-align:center"><canvas id="cv" width="800" height="1000" class="ad-preview" role="img" aria-label="תצוגה מקדימה של מודעת המאורסים"></canvas><p class="noprint" style="margin-top:12px"><button class="btn gold" id="dl" type="button">הורדה כ-PNG</button> <button class="btn ghost" id="pr" type="button">הדפסה</button></p></div>
+</div></div></section>
+<section class="section"><div class="container"><div class="section-title"><h2>הטבות למאורסים</h2></div><div class="grid c3"><div class="card"><h3>🎁 הנחה בדמי שידוך</h3><p>מאורסים שהתארסו דרך האתר זכאים להנחה סמלית אצל שדכנים משתתפים.</p></div><div class="card"><h3>💐 מתנת אירוסין</h3><p>שי מיוחד מהשדכנית לזוגות שמשתפים מודעה.</p></div><div class="card"><h3>🧭 ייעוץ ללא עלות</h3><p>פגישת ייעוץ אחת להכנה לחתונה אצל יועצי האתר.</p></div></div><p style="text-align:center;margin-top:20px"><a class="btn" href="mazal-tov.html">לבקשת הטבה בעמוד מזל טוב</a></p></div></section>
+</main><script src="assets/js/data.js"></script><script src="assets/js/shell.js"></script>
+<script>
+document.getElementById("engList").innerHTML=HSDATA.engaged.map(function(e){return '<li><b>💍 '+HS.esc(e.names)+'</b><span class="muted">'+HS.esc(e.city)+' · '+new Date(e.date).toLocaleDateString("he-IL")+'</span></li>'}).join("");
+var themes=[["#5a1229","#7a1f3d","#e9c46a","#fff"],["#14365c","#1f5a99","#dfe9f5","#fff"],["#1f4d3a","#2e7d5b","#f2e6c9","#fff"]];
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+function fit(t,max,size,w){ctx.font=w+" "+size+"px Heebo,Arial,sans-serif";while(ctx.measureText(t).width>max&&size>20){size-=2;ctx.font=w+" "+size+"px Heebo,Arial,sans-serif"}}
+function draw(){
+  var th=themes[+aTheme.value],W=800,H=1000;
+  var g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,th[0]);g.addColorStop(1,th[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=th[2];ctx.lineWidth=6;ctx.strokeRect(30,30,W-60,H-60);ctx.lineWidth=2;ctx.strokeRect(46,46,W-92,H-92);
+  ctx.direction="rtl";ctx.textAlign="center";ctx.textBaseline="middle";
+  function T(t,y,size,w,col){fit(t,W-160,size,w);ctx.fillStyle=col;ctx.fillText(t,W/2,y)}
+  T("בס\"ד",95,30,"500",th[2]);
+  T("💍",210,90,"400",th[2]);
+  T("מזל טוב!",330,100,"800",th[3]);
+  T("לרגל אירוסי",430,40,"500",th[2]);
+  T(gName.value.trim()||"שם החתן",545,76,"800",th[3]);
+  T("ו",625,48,"500",th[2]);
+  T(bName.value.trim()||"שם הכלה",705,76,"800",th[3]);
+  var meta=[aCity.value.trim(),aDate.value?new Date(aDate.value).toLocaleDateString("he-IL"):""].filter(Boolean).join(" · ");
+  if(meta)T(meta,795,34,"500",th[2]);
+  T(aMsg.value.trim()||"בשעה טובה ומוצלחת!",865,40,"700",th[3]);
+  T("השדכנית - שידוכים בציבור החרדי",935,26,"500",th[2]);
+}
+document.getElementById("adForm").onsubmit=function(e){e.preventDefault();var er=document.getElementById("adErr");
+  [gName,bName].forEach(function(i){i.setAttribute("aria-invalid",!i.value.trim())});
+  if(!gName.value.trim()||!bName.value.trim()){er.textContent="יש למלא את שם החתן ושם הכלה";return}
+  er.textContent="";draw();HS.toast("המודעה נוצרה")};
+["gName","bName","aCity","aDate","aMsg","aTheme"].forEach(function(i){document.getElementById(i).addEventListener("input",draw)});
+document.getElementById("dl").onclick=function(){draw();var a=document.createElement("a");a.download="mazal-tov.png";a.href=cv.toDataURL("image/png");document.body.appendChild(a);a.click();a.remove();HS.toast("המודעה ירדה למחשב")};
+document.getElementById("pr").onclick=function(){draw();window.print()};
+draw();if(document.fonts&&document.fonts.load){document.fonts.load("800 40px Heebo").then(draw)}
+</script></body></html>

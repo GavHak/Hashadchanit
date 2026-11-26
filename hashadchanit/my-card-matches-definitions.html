@@ -1,0 +1,60 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>הרזומה שלי - הגדרת הצעות</title><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"></head><body data-shell="app" data-active="my-card" data-title="הרזומה שלי"><main id="main"><div class="mc-wrap"><div id="mc-head"></div>
+<div class="callout" style="background:var(--brand-l);border-color:#e3c3cf"><b>רשימת מה שלא רוצים לשמוע בשום אופן.</b> המערכת לא תשלח הצעות שעונות על אחת האפשרויות שנבחרו.</div>
+<div id="lockBox" role="status"></div>
+<form id="defForm" novalidate><fieldset id="defSet" style="border:0;padding:0;margin:0"><div id="groups"></div>
+<section class="card sec" aria-labelledby="gAge"><h2 id="gAge">טווח גילאים</h2><p class="muted" style="margin-top:0">לא לשלוח הצעות של מי שגילה קטן מהמינימום או גדול מהמקסימום.</p>
+ <div class="row"><div class="field"><label for="ageMin">קטן מ- (גיל מינימום)</label><input type="number" id="ageMin" min="17" max="60" inputmode="numeric" aria-describedby="ageErr"></div><div class="field"><label for="ageMax">גדול מ- (גיל מקסימום)</label><input type="number" id="ageMax" min="17" max="60" inputmode="numeric" aria-describedby="ageErr"></div></div><p class="err" id="ageErr" role="alert" hidden></p></section>
+</fieldset>
+<div class="mc-actions"><button class="btn" type="submit" id="saveBtn">עדכון הגדרות</button><button class="btn ghost" type="button" id="cancelBtn">בטל פעולה</button></div></form></div></main>
+<script src="assets/js/data.js"></script><script src="assets/js/shell.js"></script><script src="assets/js/mycard.js"></script>
+<script>
+(function(){
+const D=window.HSDATA,$=s=>document.querySelector(s),esc=MC.esc;
+const G=[
+ {k:'status',t:'סטטוס',o:['גרוש/ה ללא ילדים','גרוש/ה עם ילדים','אלמן/ה ללא ילדים','אלמן/ה עם ילדים']},
+ {k:'openness',t:'רמת פתיחות וטכנולוגיה',o:['סגור מאוד','מתון','פתוח','פתוח מאוד','סמארטפון ללא סינון','סמארטפון עם סינון חלקי','כשר ללא אינטרנט']},
+ {k:'sector',t:'מגזר',o:D.sectors},
+ {k:'torah',t:'לימוד תורה',o:['לומד כל היום','לומד וקובע עיתים','עובד בלבד','אינו לומד']},
+ {k:'inst',t:'מוסדות לימוד: ישיבות וקיבוצים',o:['ישיבה ליטאית','ישיבה חסידית','ישיבה ספרדית','ישיבת הסדר','ישיבה קטנה','קיבוץ אברכים','כולל ערב']},
+ {k:'complex',t:'הצעות "מורכבות"',o:['פער גילאים גדול','הבדל בולט בין מגזרים','הבדל בולט ברמת פתיחות','מצב בריאותי שהוצהר','משפחה חד הורית']}
+];
+const KEY=MC.key('defs'),DK=MC.key('defs_changed');
+const DAY=864e5;
+const lastChanged=()=>{const s=MC.S(DK);const d=s?new Date(s):new Date(Date.now()-45*DAY);return isNaN(d)?new Date(Date.now()-45*DAY):d};
+const unlockAt=()=>{const d=new Date(lastChanged());d.setMonth(d.getMonth()+1);return d};
+const isLocked=()=>Date.now()<unlockAt().getTime();
+const fd=d=>d.toLocaleDateString('he-IL');
+let st=Object.assign({status:[],openness:[],sector:[],torah:[],inst:[],complex:[],ageMin:'',ageMax:''},MC.J(KEY,{}));
+
+$('#groups').innerHTML=G.map(g=>'<section class="card sec" aria-labelledby="g_'+g.k+'"><h2 id="g_'+g.k+'">'+g.t+'</h2><div class="opt-grid">'+g.o.map(x=>'<label class="check"><input type="checkbox" name="'+g.k+'" value="'+esc(x)+'"> '+esc(x)+'</label>').join('')+'</div></section>').join('');
+function fill(){
+  G.forEach(g=>document.querySelectorAll('input[name='+g.k+']').forEach(c=>c.checked=(st[g.k]||[]).includes(c.value)));
+  $('#ageMin').value=st.ageMin;$('#ageMax').value=st.ageMax;$('#ageErr').hidden=true;
+  ['ageMin','ageMax'].forEach(i=>$('#'+i).removeAttribute('aria-invalid'));
+}
+function lock(){
+  const l=isLocked();
+  $('#defSet').disabled=l;$('#saveBtn').disabled=l;$('#cancelBtn').disabled=l;
+  $('#lockBox').innerHTML=l?
+   '<div class="callout lock"><b>🔒 ההגדרות נעולות.</b> שינוי אחרון ב-'+fd(lastChanged())+'. אפשר לשנות את הבחירה רק אחרי חודש מהשינוי הקודם, כלומר החל מ-'+fd(unlockAt())+'.<br><button type="button" class="btn ghost sm" id="demoUnlock" style="margin-top:8px">(הדגמה) בטל נעילה</button></div>':
+   '<div class="callout"><b>🔓 אפשר לעדכן.</b> שינוי אחרון ב-'+fd(lastChanged())+'. לאחר עדכון לא ניתן יהיה לשנות שוב במשך חודש.</div>';
+  const b=$('#demoUnlock');if(b)b.onclick=()=>{MC.S(DK,new Date(Date.now()-45*DAY).toISOString());lock();MC.toast('הנעילה בוטלה (הדגמה)')};
+}
+$('#defForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(isLocked())return;
+  const mn=$('#ageMin').value,mx=$('#ageMax').value,er=$('#ageErr');
+  let msg='';
+  if((mn!==''&&(mn<17||mn>60))||(mx!==''&&(mx<17||mx>60)))msg='הגיל חייב להיות בין 17 ל-60';
+  else if(mn!==''&&mx!==''&&+mn>=+mx)msg='הגיל המינימלי חייב להיות קטן מהמקסימלי';
+  ['ageMin','ageMax'].forEach(i=>msg?$('#'+i).setAttribute('aria-invalid','true'):$('#'+i).removeAttribute('aria-invalid'));
+  er.textContent=msg;er.hidden=!msg;
+  if(msg){$('#ageMin').focus();return}
+  const ok=await MC.confirm('לאחר העדכון לא ניתן יהיה לשנות את ההגדרות במשך חודש. להמשיך?','עדכון הגדרות');
+  if(!ok)return;
+  const n={ageMin:mn,ageMax:mx};G.forEach(g=>n[g.k]=[...document.querySelectorAll('input[name='+g.k+']:checked')].map(c=>c.value));
+  st=n;MC.S(KEY,JSON.stringify(st));MC.S(DK,new Date().toISOString());lock();MC.toast('ההגדרות עודכנו');
+});
+$('#cancelBtn').onclick=()=>{st=Object.assign({status:[],openness:[],sector:[],torah:[],inst:[],complex:[],ageMin:'',ageMax:''},MC.J(KEY,{}));fill();MC.toast('הפעולה בוטלה');};
+fill();lock();MC.head('defs');
+})();
+</script></body></html>

@@ -1,0 +1,63 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>הרזומה שלי - הגדרות</title><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"></head><body data-shell="app" data-active="my-card" data-title="הרזומה שלי"><main id="main"><div class="mc-wrap"><div id="mc-head"></div>
+<form id="setForm" novalidate>
+<section class="card sec" aria-labelledby="s1"><h2 id="s1">צפייה ברזומה</h2>
+ <fieldset class="field" style="border:0;padding:0;margin:0 0 12px"><legend style="font-weight:600">האם שדכנים יכולים לצפות ברזומה שלי?</legend><div class="yn"><label class="check"><input type="radio" name="shadchanView" value="yes"> כן</label><label class="check"><input type="radio" name="shadchanView" value="no"> לא</label></div></fieldset>
+ <fieldset id="viewBox" class="field" style="border:0;padding:0;margin:0 0 12px"><legend style="font-weight:600">אילו שדכנים רשאים לצפות?</legend><p class="hint">אם לא סומן אף שדכן, כל השדכנים הרשומים רשאים לצפות.</p><div class="opt-grid" id="viewList"></div></fieldset>
+ <fieldset class="field" style="border:0;padding:0;margin:0 0 12px"><legend style="font-weight:600">האם הם רשאים לשתף את הרזומה עם משתמשים אחרים?</legend><div class="yn"><label class="check"><input type="radio" name="shareWithUsers" value="yes"> כן</label><label class="check"><input type="radio" name="shareWithUsers" value="no"> לא</label></div></fieldset>
+ <fieldset class="field" style="border:0;padding:0;margin:0"><legend style="font-weight:600">האם הם רשאים לשתף עם מועמדים מחוץ למאגר?</legend><div class="yn"><label class="check"><input type="radio" name="shareOutside" value="yes"> כן</label><label class="check"><input type="radio" name="shareOutside" value="no"> לא</label></div></fieldset>
+</section>
+<section class="card sec" aria-labelledby="s2"><h2 id="s2">תמונות</h2>
+ <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600;margin-bottom:6px">מתי הצד השני יראה את התמונות שלי?</legend>
+ <label class="check"><input type="radio" name="photoMode" value="auto"> צפייה אוטומטית, רק אם הצד השני העלה תמונות ואישר צפייה בתמונות</label>
+ <label class="check"><input type="radio" name="photoMode" value="manual"> רק באישור ידני שלי בכל פעם</label></fieldset>
+</section>
+<section class="card sec" aria-labelledby="s3"><h2 id="s3">חיווי מקור ההצעה</h2>
+ <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600;margin-bottom:6px">האם הצד השני יראה אם ההצעה נשלחה על ידי המועמד או על ידי האלגוריתם?</legend><div class="yn"><label class="check"><input type="radio" name="showSource" value="yes"> כן, להציג את המקור</label><label class="check"><input type="radio" name="showSource" value="no"> לא, לא להציג</label></div></fieldset>
+</section>
+<section class="card sec" aria-labelledby="s4"><h2 id="s4">בחירת שדכן</h2>
+ <div class="callout"><b>איך זה עובד?</b><ul><li>פונים קודם לשדכנים המועדפים עליכם, עד שלושה.</li><li>אם הם אינם זמינים, המערכת בוחרת שדכן באופן אקראי.</li><li>ההצעה מגיעה לשדכן רק אם גם הצד השני מתעניין, ורק אחרי 48 שעות מחשיפת הפרטים.</li></ul></div>
+ <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600">שדכנים מועדפים <span class="badge gold" id="prefCount" aria-live="polite">0 מתוך 3</span></legend><div class="opt-grid" id="prefList" style="margin-top:8px"></div></fieldset>
+</section>
+<div class="mc-actions"><button class="btn" type="submit">💾 שמירת ההגדרות</button><button class="btn ghost" type="button" id="resetBtn">בטל שינויים</button></div>
+</form></div></main>
+<script src="assets/js/data.js"></script><script src="assets/js/shell.js"></script><script src="assets/js/mycard.js"></script>
+<script>
+(function(){
+const D=window.HSDATA,$=s=>document.querySelector(s),esc=MC.esc;
+const yn=b=>b?'yes':'no';
+const def=()=>{const s=D.me.settings;return{shadchanView:yn(s.shadchanView),viewShadchanim:[],shareWithUsers:yn(s.shareWithUsers),shareOutside:yn(s.shareOutside),photoMode:s.photoMode,showSource:yn(s.showSource),preferred:(s.preferredShadchanim||[]).slice(0,3)}};
+let st=Object.assign(def(),MC.J(MC.key('settings'),{}));
+const sh=(n)=>'<div><label class="check"><input type="checkbox" name="'+n+'" value="__ID__"> <span>__T__</span></label></div>';
+function lists(){
+  const mk=(n,s)=>'<label class="check" style="align-items:flex-start"><input type="checkbox" name="'+n+'" value="'+s.id+'"><span><b>'+esc(s.name)+'</b><br><small class="muted">'+esc(s.type)+', '+esc(s.area)+'</small></span></label>';
+  $('#viewList').innerHTML=D.shadchanim.map(s=>mk('view',s)).join('');
+  $('#prefList').innerHTML=D.shadchanim.map(s=>mk('pref',s)).join('');
+}
+function fill(){
+  ['shadchanView','shareWithUsers','shareOutside','photoMode','showSource'].forEach(k=>document.querySelectorAll('input[name='+k+']').forEach(r=>r.checked=r.value===st[k]));
+  document.querySelectorAll('input[name=view]').forEach(c=>c.checked=(st.viewShadchanim||[]).includes(c.value));
+  document.querySelectorAll('input[name=pref]').forEach(c=>c.checked=(st.preferred||[]).includes(c.value));
+  sync();
+}
+function sync(){
+  const on=document.querySelector('input[name=shadchanView]:checked'),show=on&&on.value==='yes';
+  $('#viewBox').disabled=!show;$('#viewBox').style.opacity=show?1:.5;
+  const n=document.querySelectorAll('input[name=pref]:checked').length;
+  $('#prefCount').textContent=n+' מתוך 3';
+  document.querySelectorAll('input[name=pref]:not(:checked)').forEach(c=>c.disabled=n>=3);
+}
+$('#setForm').addEventListener('change',e=>{
+  if(e.target.name==='pref'&&document.querySelectorAll('input[name=pref]:checked').length>3){e.target.checked=false;MC.toast('אפשר לבחור עד שלושה שדכנים מועדפים')}
+  sync();
+});
+$('#setForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=n=>{const r=document.querySelector('input[name='+n+']:checked');return r?r.value:st[n]};
+  const pref=[...document.querySelectorAll('input[name=pref]:checked')].map(c=>c.value).slice(0,3);
+  st={shadchanView:v('shadchanView'),viewShadchanim:[...document.querySelectorAll('input[name=view]:checked')].map(c=>c.value),shareWithUsers:v('shareWithUsers'),shareOutside:v('shareOutside'),photoMode:v('photoMode'),showSource:v('showSource'),preferred:pref};
+  MC.S(MC.key('settings'),JSON.stringify(st));MC.toast('ההגדרות נשמרו');
+});
+$('#resetBtn').onclick=()=>{st=Object.assign(def(),MC.J(MC.key('settings'),{}));fill();MC.toast('השינויים בוטלו')};
+lists();fill();MC.head('settings');
+})();
+</script></body></html>

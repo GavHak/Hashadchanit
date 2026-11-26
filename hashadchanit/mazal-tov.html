@@ -1,0 +1,14 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>מזל טוב</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/public.css"></head><body data-shell="public" data-active="engagements-ads" data-title="מזל טוב"><main id="main">
+<div class="page-head"><div class="container"><h1>מזל טוב!</h1><p>ברכות חמות לזוגות שהתארסו. רוצים מודעה מעוצבת? <a href="engagements-ads.html">ליצירת מודעת מאורסים</a></p></div></div>
+<section class="section"><div class="container"><div class="section-title"><h2>זוגות שהתארסו לאחרונה</h2></div><ul class="eng-list" id="engList"></ul></div></section>
+<section class="section alt"><div class="container"><div class="card form-card"><h2>בקשת הטבה למאורסים</h2><p class="muted">התארסתם דרך השדכנית? השאירו פרטים ונחזור אליכם עם ההטבות.</p>
+<form id="f" novalidate><div class="row"><div class="field"><label class="req" for="n1">שם החתן</label><input id="n1" required><div class="err" id="e-n1"></div></div><div class="field"><label class="req" for="n2">שם הכלה</label><input id="n2" required><div class="err" id="e-n2"></div></div></div><div class="field"><label class="req" for="ph">טלפון</label><input id="ph" type="tel" inputmode="tel" required placeholder="05X-XXXXXXX"><div class="err" id="e-ph"></div></div><div class="field"><label for="sh">שם השדכן (אם היה)</label><input id="sh"></div><div class="field"><label for="tx">ברכה / הערות</label><textarea id="tx" rows="3"></textarea></div><button class="btn" type="submit">שליחת הבקשה</button></form></div>
+<p style="text-align:center;margin-top:20px"><a class="btn ghost" href="engagements-ads.html">למודעות מאורסים</a></p></div></section>
+</main><script src="assets/js/data.js"></script><script src="assets/js/shell.js"></script>
+<script>
+document.getElementById("engList").innerHTML=HSDATA.engaged.map(function(e){return '<li><b>💍 '+HS.esc(e.names)+'</b><span class="muted">'+HS.esc(e.city)+' · '+HS.esc(e.note)+'</span></li>'}).join("");
+function chk(id,ok,msg){var i=document.getElementById(id);document.getElementById("e-"+id).textContent=ok?"":msg;i.setAttribute("aria-invalid",!ok);return ok}
+document.getElementById("f").onsubmit=function(e){e.preventDefault();
+  var a=chk("n1",n1.value.trim().length>1,"נא להזין שם"),b=chk("n2",n2.value.trim().length>1,"נא להזין שם"),c=chk("ph",/^0\d{1,2}-?\d{7}$/.test(ph.value.trim()),"מספר טלפון לא תקין");
+  if(a&&b&&c){this.reset();HS.toast("הבקשה נשלחה. מזל טוב!")}};
+</script></body></html>

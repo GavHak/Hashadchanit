@@ -1,0 +1,244 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>הרזומה שלי - פרטי מועמד</title><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"></head><body data-shell="app" data-active="my-card" data-title="הרזומה שלי"><main id="main"><div class="mc-wrap"><div id="mc-head"></div>
+<form id="cardForm" novalidate autocomplete="off"><div id="sections"></div>
+<div class="mc-actions"><button class="btn" type="submit">💾 שמירת הרזומה</button><button class="btn ghost" type="button" id="resetBtn">בטל שינויים</button><span id="formMsg" class="err" role="alert"></span></div></form></div></main>
+<script src="assets/js/data.js"></script><script src="assets/js/shell.js"></script><script src="assets/js/mycard.js"></script>
+<script>
+(function(){
+const D=window.HSDATA,esc=MC.esc;
+const AV=['👩','👧','🧕','👰','🌸','🌷','⭐','🕊️'];
+const o=a=>a;
+const SECTIONS=[
+{id:'personal',t:'פרטים אישיים',f:[
+ {k:'avatar',type:'avatar'},
+ {k:'name',l:'שם',req:1,ac:'name'},
+ {k:'marital',l:'מצב אישי',type:'select',o:['רווקה','גרושה','אלמנה'],req:1},
+ {k:'gender',l:'מגדר',type:'select',o:[['f','נקבה'],['m','זכר']],req:1},
+ {k:'idnum',l:'תעודת זהות',req:1,hint:'9 ספרות. לא יוצג לאחרים.',pat:/^\d{9}$/,msg:'יש להזין 9 ספרות',im:'numeric'},
+ {k:'birth',l:'תאריך לידה',type:'date',req:1},
+ {k:'sector',l:'מגזר',type:'select',o:D.sectors,req:1},
+ {k:'subsector',l:'תת מגזר'},
+ {k:'address',l:'כתובת',ac:'street-address'},
+ {k:'city',l:'עיר מגורים',type:'select',o:D.cities,req:1},
+ {k:'languages',l:'שפות',type:'multi',o:['עברית','אידיש','אנגלית','צרפתית','רוסית','ספרדית']},
+ {k:'living',l:'מגורים',type:'select',o:['בית ההורים','דירה שכורה','מעונות / פנימייה','מגורים עצמאיים','אחר']}
+]},
+{id:'money',t:'כספים',intro:'סיוע לדירה: כמה אתם מוכנים לתת וכמה אתם מבקשים. אפשר להשאיר 0.',f:[
+ {k:'give',l:'כמה אנחנו נותנים (סיוע לדירה)',type:'range'},
+ {k:'ask',l:'כמה אנחנו מבקשים (סיוע לדירה)',type:'range'},
+ {k:'finNote',l:'מידע כספי נוסף',type:'textarea',full:1}
+]},
+{id:'look',t:'הופעה ואורח חיים',f:[
+ {k:'phoneType',l:'סוג טלפון',type:'select',o:['כשר ללא אינטרנט','כשר מסונן','סמארטפון מסונן','סמארטפון פתוח'],req:1},
+ {k:'openness',l:'פתיחות',type:'select',o:['סגור','מתון','פתוח','פתוח מאוד'],req:1},
+ {k:'dress',l:'סגנון לבוש',type:'select',o:['צנוע קלאסי','צנוע מודרני','אופנתי צנוע','חסידי']},
+ {k:'headcover',l:'כיסוי ראש (לאחר החתונה)',type:'select',o:['פאה','מטפחת','פאה ומטפחת','כובע','טרם הוחלט']},
+ {k:'license',l:'רישיון נהיגה',type:'select',o:['כן','לא','בלימוד']},
+ {k:'body',l:'מבנה גוף',type:'select',o:['רזה','רגיל','מלא','ספורטיבי']},
+ {k:'height',l:'גובה (ס"מ)',type:'number',min:130,max:210,req:1},
+ {k:'skin',l:'גוון עור',type:'select',o:['בהיר מאוד','בהיר','חיטתי','שזוף','כהה']},
+ {k:'hair',l:'צבע שיער',type:'select',o:['שחור','חום','ערמוני','בלונדיני','ג\'ינג\'י']}
+]},
+{id:'study',t:'לימודים ועבודה',f:[
+ {k:'seeks',l:'מחפשת בחור ש...',type:'select',o:['לומד כל היום','לומד ועובד','עובד וקובע עיתים','בעל מקצוע','אקדמאי','אין העדפה'],req:1},
+ {type:'list',k:'edu',l:'מקומות לימוד',add:'הוספת מקום לימוד',ph:'שם המוסד'},
+ {type:'list',k:'work',l:'מקומות עבודה',add:'הוספת מקום עבודה',ph:'מקום / תפקיד'},
+ {k:'traits',l:'אופי ותכונות',type:'textarea',req:1},
+ {k:'hobbies',l:'תחביבים',type:'textarea'},
+ {k:'aspire',l:'שאיפות',type:'textarea'},
+ {k:'partner',l:'על בן הזוג שאני מחפשת',type:'textarea',req:1},
+ {k:'extra',l:'פרטים נוספים',type:'textarea'},
+ {k:'shadchanNote',l:'מסר לשדכנים בלבד',type:'textarea',hint:'לא יוצג לאף אחד חוץ מהשדכנים.'}
+]},
+{id:'family',t:'משפחה',f:[
+ {k:'famStyle',l:'סגנון משפחה',type:'select',o:['ליטאי','חסידי','ספרדי','חרדי מודרני','מעורב']},
+ {k:'parents',l:'מצב ההורים',type:'select',o:['נשואים','גרושים','אב אלמן','אם אלמנה','אחר']},
+ {k:'famOpen',l:'רמת פתיחות המשפחה',type:'select',o:['סגורה','מתונה','פתוחה','פתוחה מאוד']},
+ {k:'fName',l:'שם האב'},{k:'fOrigin',l:'מוצא האב'},{k:'fStudy',l:'לימודי האב'},{k:'fJob',l:'מקצוע האב'},
+ {k:'mName',l:'שם האם'},{k:'mOrigin',l:'מוצא האם'},{k:'mStudy',l:'לימודי האם'},{k:'mJob',l:'מקצוע האם'},
+ {k:'siblings',l:'אחים ואחיות',type:'textarea',full:1},
+ {k:'famExtra',l:'עוד פרטים על המשפחה',type:'textarea',full:1}
+]},
+{id:'refs',t:'טלפונים לבירורים',intro:'מחותנים, שכנים, חברים, רבנים ומורות. הטלפונים מוצגים רק לשדכן אחרי התעניינות הדדית.',f:[
+ {type:'list',k:'phones',l:'אנשי קשר לבירורים',add:'הוספת איש קשר',phone:1}
+]},
+{id:'photos',t:'תמונות',f:[{type:'photos'}]}
+];
+const ROLES=['מחותנים','שכנים','חברים','רבנים ומורות'];
+const ALL=[];SECTIONS.forEach(s=>s.f.forEach(f=>ALL.push(f)));
+let st=MC.card(),base=MC.getPct(),F0=0,TOT=0;
+const $=s=>document.querySelector(s);
+
+/* בניית הטופס */
+function fieldHtml(f){
+  const id='f_'+f.k,lab=f.l?'<label for="'+id+'"'+(f.req?' class="req"':'')+'>'+f.l+'</label>':'';
+  const hint=f.hint?'<p class="hint" id="h_'+f.k+'">'+f.hint+'</p>':'';
+  const ad=(f.hint?' aria-describedby="h_'+f.k+'"':'')+(f.req?' aria-required="true" required':'');
+  let c='';
+  if(f.type==='select')c='<select id="'+id+'" data-k="'+f.k+'"'+ad+'><option value="">בחירה...</option>'+f.o.map(x=>{x=Array.isArray(x)?x:[x,x];return '<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>'}).join('')+'</select>';
+  else if(f.type==='textarea')c='<textarea id="'+id+'" data-k="'+f.k+'" rows="3"'+ad+'></textarea>';
+  else if(f.type==='range')c='<div class="mc-range"><input type="range" id="'+id+'" data-k="'+f.k+'" min="0" max="1000000" step="10000" aria-describedby="o_'+f.k+'"><output id="o_'+f.k+'" for="'+id+'"></output></div>';
+  else if(f.type==='multi')return '<fieldset class="mc-multi field" data-multi="'+f.k+'"><legend>'+f.l+'</legend>'+f.o.map(x=>'<label class="check"><input type="checkbox" value="'+esc(x)+'"> '+esc(x)+'</label>').join('')+'</fieldset>';
+  else c='<input id="'+id+'" data-k="'+f.k+'" type="'+(f.type||'text')+'"'+(f.min?' min="'+f.min+'" max="'+f.max+'"':'')+(f.im?' inputmode="'+f.im+'"':'')+(f.ac?' autocomplete="'+f.ac+'"':'')+ad+'>';
+  return '<div class="field'+(f.full?' full':'')+'">'+lab+c+hint+'<p class="err" id="e_'+f.k+'" hidden></p></div>';
+}
+function build(){
+  $('#sections').innerHTML=SECTIONS.map((s,i)=>{
+    let body='';
+    if(s.f[0].type==='photos')body=photosHtml();
+    else{
+      body=(s.intro?'<p class="muted" style="margin-top:0">'+s.intro+'</p>':'');
+      const parts=[];let cur=[];
+      s.f.forEach(f=>{
+        if(f.type==='avatar'||f.type==='list'||f.full){if(cur.length)parts.push('<div class="row">'+cur.join('')+'</div>');cur=[];
+          parts.push(f.type==='avatar'?'<fieldset class="avatars field"><legend>תמונת פרופיל (אייקון)</legend>'+AV.map(a=>'<label><input type="radio" name="avatar" value="'+a+'"><span aria-hidden="true">'+a+'</span><span class="sr-only" style="position:absolute;left:-9999px">אייקון '+a+'</span></label>').join('')+'</fieldset>':
+            f.type==='list'?listHtml(f):'<div class="field">'+fieldHtml(f)+'</div>')}
+        else cur.push(fieldHtml(f));
+      });
+      if(cur.length)parts.push('<div class="row">'+cur.join('')+'</div>');
+      body=body+parts.join('');
+    }
+    return '<details'+(i===0?' open':'')+' id="sec_'+s.id+'"><summary><h2>'+s.t+'</h2></summary>'+body+'</details>';
+  }).join('');
+}
+function listHtml(f){return '<div class="field" data-list="'+f.k+'"><label id="l_'+f.k+'" style="margin-bottom:8px">'+f.l+'</label><div class="mc-list" role="group" aria-labelledby="l_'+f.k+'"></div><button type="button" class="btn ghost sm mc-add" data-add="'+f.k+'">＋ '+f.add+'</button></div>'}
+function photosHtml(){return '<div class="callout">התמונות עוברות אישור של ההנהלה לפני שהן מוצגות. מותר JPEG או PNG, עד 7MB לכל תמונה.</div>'+
+ '<label class="check"><input type="checkbox" id="f_noPhotos" data-k="noPhotos"> אנו לא מעלים תמונות באופן עקרוני</label>'+
+ '<div class="field" style="margin-top:10px"><label for="photoFile">העלאת תמונה</label><input type="file" id="photoFile" accept="image/jpeg,image/png" multiple aria-describedby="photoMsg"><p class="err" id="photoMsg" role="alert" hidden></p></div>'+
+ '<ul id="photoList" style="list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px"></ul>'+
+ '<label class="check"><input type="checkbox" id="f_meetParents" data-k="meetParents"> מסכימים לפגישה עם אמא או אבא לפני הפגישה הראשונה</label>'+
+ '<label class="check"><input type="checkbox" id="f_reliable" data-k="reliable" required aria-required="true"> <span class="req">אני מצהיר/ה שהמידע שמסרתי אמין ומדויק</span></label><p class="err" id="e_reliable" hidden></p>'}
+
+/* רשימות דינמיות */
+function itemHtml(key,i,it){
+  const f=ALL.find(x=>x.k===key);
+  if(f.phone)return '<div class="mc-item" data-i="'+i+'"><div class="field"><label>סוג</label><select data-f="role" aria-label="סוג איש קשר">'+ROLES.map(r=>'<option'+(it.role===r?' selected':'')+'>'+r+'</option>').join('')+'</select></div><div class="field"><label>שם</label><input data-f="name" aria-label="שם איש קשר" value="'+esc(it.name||'')+'"></div><div class="field"><label>טלפון</label><input data-f="phone" type="tel" inputmode="tel" aria-label="טלפון" value="'+esc(it.phone||'')+'" placeholder="050-0000000"></div><button type="button" class="btn danger sm" data-del="'+key+'" aria-label="הסרה">✕</button></div>';
+  return '<div class="mc-item" data-i="'+i+'"><div class="field"><label>'+f.ph+'</label><input data-f="name" aria-label="'+f.ph+'" value="'+esc(it.name||'')+'"></div><div class="chk"><label><input type="radio" name="main_'+key+'" data-f="main"'+(it.main?' checked':'')+'> עיקרי</label><label><input type="radio" name="cur_'+key+'" data-f="cur"'+(it.cur?' checked':'')+'> נוכחי</label></div><button type="button" class="btn danger sm" data-del="'+key+'" aria-label="הסרה">✕</button></div>';
+}
+function renderList(key){const box=$('[data-list="'+key+'"] .mc-list');box.innerHTML=(st[key]||[]).map((it,i)=>itemHtml(key,i,it)).join('')||'<p class="muted" style="margin:0">אין פריטים. אפשר להוסיף בלחיצה על הכפתור.</p>'}
+function readList(key){
+  const rows=[...document.querySelectorAll('[data-list="'+key+'"] .mc-item')];
+  if(!rows.length&&!$('[data-list="'+key+'"] .mc-item'))return st[key]||[];
+  return rows.map(r=>{const g=n=>{const e=r.querySelector('[data-f="'+n+'"]');return e?(e.type==='radio'?e.checked:e.value.trim()):undefined};
+    const x={name:g('name')};if(key==='phones'){x.role=g('role');x.phone=g('phone')}else{x.main=g('main');x.cur=g('cur')}return x});
+}
+
+/* מילוי ואיסוף */
+function fill(){
+  ALL.forEach(f=>{
+    if(f.type==='multi'){const box=$('[data-multi="'+f.k+'"]');box.querySelectorAll('input').forEach(i=>i.checked=(st[f.k]||[]).includes(i.value))}
+    else if(f.type==='list')renderList(f.k);
+    else if(f.type==='avatar'||f.type==='photos'){}
+    else{const e=$('#f_'+f.k);if(e)e.value=st[f.k]==null?'':st[f.k]}
+  });
+  document.querySelectorAll('input[name=avatar]').forEach(r=>r.checked=r.value===st.avatar);
+  ['noPhotos','meetParents','reliable'].forEach(k=>$('#f_'+k).checked=!!st[k]);
+  renderPhotos();rangeOut();
+}
+function collect(){
+  const d=Object.assign({},st);
+  ALL.forEach(f=>{
+    if(f.type==='multi')d[f.k]=[...document.querySelectorAll('[data-multi="'+f.k+'"] input:checked')].map(i=>i.value);
+    else if(f.type==='list')d[f.k]=readList(f.k);
+    else if(f.type==='avatar'||f.type==='photos'){}
+    else{const e=$('#f_'+f.k);if(e)d[f.k]=f.type==='range'?+e.value:e.value.trim()}
+  });
+  const a=document.querySelector('input[name=avatar]:checked');if(a)d.avatar=a.value;
+  ['noPhotos','meetParents','reliable'].forEach(k=>d[k]=$('#f_'+k).checked);
+  d.photos=st.photos||[];
+  return d;
+}
+const nf=n=>Number(n).toLocaleString('he-IL')+' ₪';
+function rangeOut(){document.querySelectorAll('input[type=range]').forEach(r=>{$('#o_'+r.dataset.k).textContent=nf(r.value)})}
+
+/* אחוז מילוי: מבוסס על שדות מלאים */
+function filledCount(d){
+  let n=0,t=0;
+  ALL.forEach(f=>{
+    if(f.type==='avatar'||f.type==='range'||f.type==='photos')return;t++;
+    const v=d[f.k];if(Array.isArray(v)){if(v.some(x=>typeof x==='string'?x:x&&x.name))n++}else if(v!==''&&v!=null)n++;
+  });
+  t++;if((d.photos||[]).length||d.noPhotos)n++;
+  return [n,t];
+}
+function updatePct(){const [n]=filledCount(collect());MC.setPct(base+(n-F0)/TOT*100)}
+
+/* תמונות */
+function renderPhotos(){
+  const ph=st.photos||[];$('#photoFile').disabled=$('#f_noPhotos').checked;
+  $('#photoList').innerHTML=ph.map((p,i)=>'<li class="mc-item" style="grid-template-columns:1fr auto auto"><span>🖼 '+esc(p.name)+'</span><span class="badge '+(p.status==='אושרה'?'ok':'warn')+'">'+esc(p.status)+'</span><button type="button" class="btn danger sm" data-delph="'+i+'" aria-label="הסרת '+esc(p.name)+'">✕</button></li>').join('');
+}
+function photoErr(m){const e=$('#photoMsg');e.textContent=m||'';e.hidden=!m}
+document.addEventListener('change',e=>{
+  if(e.target.id!=='photoFile')return;
+  const errs=[];st.photos=st.photos||[];
+  [...e.target.files].forEach(f=>{
+    if(!['image/jpeg','image/png'].includes(f.type))errs.push('"'+f.name+'": רק קבצי JPEG או PNG מותרים');
+    else if(f.size>7*1024*1024)errs.push('"'+f.name+'": הקובץ גדול מ-7MB');
+    else if(st.photos.length>=6)errs.push('אפשר להעלות עד 6 תמונות');
+    else st.photos.push({name:f.name,status:'ממתין לאישור ההנהלה'});
+  });
+  photoErr(errs.join(' | '));e.target.value='';renderPhotos();updatePct();
+  if(!errs.length)MC.toast('התמונה הועלתה וממתינה לאישור ההנהלה');
+});
+
+/* אירועים */
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-add]');
+  if(a){const k=a.dataset.add;st[k]=readList(k);const f=ALL.find(x=>x.k===k);
+    st[k].push(f.phone?{role:'מחותנים',name:'',phone:''}:{name:'',main:!st[k].length,cur:!st[k].length});renderList(k);
+    const items=document.querySelectorAll('[data-list="'+k+'"] .mc-item');items[items.length-1].querySelector('input').focus();updatePct();return}
+  const d=e.target.closest('[data-del]');
+  if(d){const k=d.dataset.del,i=+d.closest('.mc-item').dataset.i;st[k]=readList(k);st[k].splice(i,1);renderList(k);updatePct();
+    const add=$('[data-add="'+k+'"]');if(add)add.focus();return}
+  const p=e.target.closest('[data-delph]');
+  if(p){st.photos.splice(+p.dataset.delph,1);renderPhotos();updatePct();$('#photoFile').focus()}
+});
+$('#cardForm').addEventListener('input',e=>{if(e.target.type==='range')rangeOut();if(e.target.dataset.k==='name')document.getElementById('mcName').textContent=e.target.value||'ללא שם';updatePct()});
+$('#cardForm').addEventListener('change',e=>{
+  if(e.target.id==='f_noPhotos'){$('#photoFile').disabled=e.target.checked;if(e.target.checked)photoErr('')}
+  if(e.target.name&&e.target.name.startsWith('main_')||e.target.name&&e.target.name.startsWith('cur_'))return;
+  if(e.target.name==='avatar')document.getElementById('mcAv').textContent=e.target.value;
+  updatePct();
+});
+MC.onPreview=collect;
+
+/* ולידציה ושמירה */
+function validate(d){
+  document.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
+  document.querySelectorAll('.err[id^=e_]').forEach(x=>x.hidden=true);
+  const bad=[];
+  const mark=(f,k,msg)=>{const el=$('#f_'+k);if(el)el.setAttribute('aria-invalid','true');const e=$('#e_'+k);if(e){e.textContent=msg;e.hidden=false}bad.push(el)};
+  ALL.forEach(f=>{
+    if(f.req&&f.type!=='multi'&&(d[f.k]===''||d[f.k]==null))mark(f,f.k,'שדה חובה');
+    else if(f.pat&&d[f.k]&&!f.pat.test(d[f.k]))mark(f,f.k,f.msg);
+    else if(f.k==='height'&&d.height&&(d.height<130||d.height>210))mark(f,f.k,'גובה בין 130 ל-210');
+  });
+  if(!d.reliable)mark(null,'reliable','יש לאשר את הצהרת המידע האמין');
+  return bad;
+}
+$('#cardForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const d=collect();
+  d.edu=(d.edu||[]).filter(x=>x.name);d.work=(d.work||[]).filter(x=>x.name);d.phones=(d.phones||[]).filter(x=>x.name||x.phone);
+  const bad=validate(d),badPh=d.phones.some(p=>p.phone&&!/^[\d\-\s+]{9,15}$/.test(p.phone));
+  if(bad.length||badPh){
+    $('#formMsg').textContent=badPh&&!bad.length?'מספר טלפון לא תקין באחד מאנשי הקשר':'יש למלא את שדות החובה המסומנים';
+    const first=bad.find(Boolean);if(first){const det=first.closest('details');if(det)det.open=true;first.focus()}
+    else if(badPh){$('#sec_refs').open=true;$('#sec_refs').scrollIntoView()}
+    MC.toast('לא ניתן לשמור: יש להשלים את שדות החובה');return;
+  }
+  $('#formMsg').textContent='';
+  st=d;fill();
+  const [n,t]=filledCount(d);const pct=Math.min(100,base+(n-F0)/TOT*100);
+  MC.S(MC.key('card'),JSON.stringify(d));MC.setPct(pct,true);base=Math.round(pct);F0=n;
+  MC.toast('הרזומה נשמר בהצלחה');
+});
+$('#resetBtn').onclick=()=>{st=MC.card();fill();document.getElementById('mcName').textContent=st.name;document.getElementById('mcAv').textContent=st.avatar;
+  $('#formMsg').textContent='';document.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));document.querySelectorAll('.err[id^=e_]').forEach(x=>x.hidden=true);
+  MC.setPct(base);MC.toast('השינויים בוטלו')};
+
+build();fill();MC.head('card');
+[F0,TOT]=filledCount(collect());
+MC.setPct(base);
+})();
+</script></body></html>

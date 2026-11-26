@@ -1,0 +1,74 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>שלחתי לחבר</title><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/personal.css"></head><body data-shell="app" data-active="send-to-friend" data-title="שלחתי לחבר"><main id="main">
+<div class="pg-head"><div><h1>שלחתי לחבר</h1><p>הזמינו מועמדים להצטרף למיזם וקבלו הטבות כשהם נרשמים.</p></div></div>
+<div class="perks">
+  <div class="perk"><b>חודש פרימיום</b>למי שהמועמד נרשם בזכותו</div>
+  <div class="perk"><b>50%</b>מדמי השידוך שמגיעים למיזם</div>
+  <div class="perk"><b>חינם</b>הרשמה ושימוש בסיסי לחבר שהוזמן</div>
+</div>
+<div class="invite">
+  <section class="card" aria-labelledby="invH">
+    <h2 id="invH">שליחת הזמנה</h2>
+    <div class="tabs" role="tablist" aria-label="אופן שליחה">
+      <button role="tab" class="on" id="tabMail" aria-selected="true" aria-controls="formMail" type="button">מייל</button>
+      <button role="tab" id="tabWa" aria-selected="false" aria-controls="formWa" type="button">וואטסאפ</button>
+    </div>
+    <form id="formMail" role="tabpanel" aria-labelledby="tabMail" novalidate>
+      <div class="field"><label class="req" for="mName">שם החבר/ה</label><input id="mName" required></div>
+      <div class="field"><label class="req" for="mMail">כתובת מייל</label><input id="mMail" type="email" required style="direction:ltr;text-align:left"></div>
+      <div class="field"><label for="mMsg">הודעה אישית</label><textarea id="mMsg" rows="3">היי, מצאתי מיזם שידוכים מסודר ודיסקרטי. שווה להסתכל!</textarea></div>
+      <button class="btn" type="submit">שליחת הזמנה במייל</button>
+    </form>
+    <form id="formWa" role="tabpanel" aria-labelledby="tabWa" hidden novalidate>
+      <div class="field"><label class="req" for="wName">שם החבר/ה</label><input id="wName" required></div>
+      <div class="field"><label class="req" for="wPhone">מספר וואטסאפ</label><input id="wPhone" type="tel" inputmode="tel" required placeholder="050-0000000" style="direction:ltr;text-align:left"></div>
+      <button class="btn" type="submit">שליחה בוואטסאפ</button>
+    </form>
+    <p class="muted" style="font-size:.9rem;margin-bottom:0">זהו אתר הדגמה, לא נשלחת הודעה אמיתית.</p>
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+    <label for="link">קישור הזמנה אישי</label>
+    <div class="copy-row"><input id="link" readonly value="https://hashadchanit.example/signup?ref=michal-l"><button class="btn gold" id="copy" type="button">העתקה</button></div>
+  </section>
+  <section aria-labelledby="sentH">
+    <h2 id="sentH">הזמנות שנשלחו</h2>
+    <div id="sent"></div>
+  </section>
+</div>
+</main><script src="assets/js/data.js"></script><script src="assets/js/shell.js"></script><script src="assets/js/personal.js"></script>
+<script>
+(function(){
+const P=HSP,esc=HS.esc;
+let sent=P.load('hs_invites',[]);
+const box=document.getElementById('sent');
+function render(){
+  if(!sent.length){box.innerHTML='<div class="empty"><span class="ico" aria-hidden="true">🎁</span><h2>עדיין לא שלחת הזמנות</h2><p>כשתזמינו חבר או חברה והם יירשמו, ההזמנות יופיעו כאן עם הסטטוס שלהן. מי שהמועמד נרשם בזכותו מזכה בחודש פרימיום ו-50% מדמי השידוך שמגיעים למיזם.</p></div>';return}
+  box.innerHTML='<div class="tbl-wrap"><table style="min-width:0"><thead><tr><th scope="col">שם</th><th scope="col">אופן</th><th scope="col">סטטוס</th></tr></thead><tbody>'+
+   sent.map(s=>'<tr><td>'+esc(s.name)+'</td><td>'+esc(s.via)+'</td><td><span class="badge warn">ממתין להרשמה</span></td></tr>').join('')+'</tbody></table></div>';
+}
+function bad(inp,msg){inp.setAttribute('aria-invalid','true');inp.focus();HS.toast(msg)}
+function submit(form,name,contact,via,okMsg,valid){
+  form.addEventListener('submit',e=>{e.preventDefault();
+    [name,contact].forEach(i=>i.removeAttribute('aria-invalid'));
+    if(!name.value.trim())return bad(name,'נא למלא שם');
+    if(!valid(contact.value.trim()))return bad(contact,via==='מייל'?'כתובת מייל לא תקינה':'מספר טלפון לא תקין');
+    sent.unshift({name:name.value.trim(),via});P.save('hs_invites',sent);
+    name.value='';contact.value='';HS.toast(okMsg);render()});
+}
+const $=id=>document.getElementById(id);
+submit($('formMail'),$('mName'),$('mMail'),'מייל','ההזמנה נשלחה במייל (הדגמה)',v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v));
+submit($('formWa'),$('wName'),$('wPhone'),'וואטסאפ','ההזמנה נשלחה בוואטסאפ (הדגמה)',v=>/^[0-9\-+ ]{9,}$/.test(v));
+function tab(on){
+  const m=on==='mail';
+  $('tabMail').classList.toggle('on',m);$('tabWa').classList.toggle('on',!m);
+  $('tabMail').setAttribute('aria-selected',m);$('tabWa').setAttribute('aria-selected',!m);
+  $('formMail').hidden=!m;$('formWa').hidden=m;
+}
+$('tabMail').onclick=()=>tab('mail');$('tabWa').onclick=()=>tab('wa');
+$('copy').onclick=()=>{
+  const i=$('link');i.select();
+  const done=()=>HS.toast('הקישור הועתק');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(i.value).then(done,()=>{try{document.execCommand('copy');done()}catch(e){HS.toast('לא ניתן להעתיק, סמנו והעתיקו ידנית')}});
+  else{try{document.execCommand('copy');done()}catch(e){HS.toast('לא ניתן להעתיק, סמנו והעתיקו ידנית')}}
+};
+render();
+})();
+</script></body></html>

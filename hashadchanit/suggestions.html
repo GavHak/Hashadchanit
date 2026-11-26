@@ -1,0 +1,88 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>הצעות</title><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/personal.css"></head><body data-shell="app" data-active="suggestions" data-title="הצעות"><main id="main">
+<div class="pg-head"><div><h1>הצעות</h1><p>הצעות שידוך שהגיעו אליך. לפי התוכנית שלך ניתן לנהל 4 עד 6 הצעות פעילות במקביל.</p></div></div>
+<div class="sug-top">
+  <a class="btn ghost sm" href="my-card-matches-definitions.html">⚙ הגדרת הצעות</a>
+  <a class="btn ghost sm" href="suggestions-history.html">🕘 היסטוריית הצעות</a>
+</div>
+<div class="consult"><div><b>מתלבטים? רוצים להתייעץ?</b><div class="muted">יועץ או שדכן יחזרו אליך בהקדם ובדיסקרטיות.</div></div><button class="btn gold" id="consultBtn" type="button">פנייה לייעוץ</button></div>
+<div class="privacy-note" role="note"><b>פרטיות:</b> הכרטיסים אנונימיים עד התעניינות הדדית. לאחר החשיפה יש 12 שעות להחלטה: להמשיך, לדחות להמשך, להוריד או לבקש השלמת פרטים.</div>
+<h2 id="cnt" aria-live="polite"></h2>
+<div class="cards" id="list" style="margin-top:12px"></div>
+</main><script src="assets/js/data.js"></script><script src="assets/js/shell.js"></script><script src="assets/js/personal.js"></script>
+<script>
+(function(){
+const D=HSDATA,P=HSP,esc=HS.esc;
+let ST=P.load('hs_sugg',{});            /* id -> {act, sh, revealed} */
+let DL=P.load('hs_sugg_dl',{});          /* id -> timestamp */
+const list=document.getElementById('list');
+const LABEL={continue:'המשכת: ',defer:'נדחתה להמשך',drop:'הורדת את ההצעה',details:'התבקשה השלמת פרטים'};
+const sugs=D.suggestions.slice(0,6);
+sugs.forEach(s=>{if(s.revealed&&!DL[s.id])DL[s.id]=Date.now()+s.hoursLeft*3600000});
+P.save('hs_sugg_dl',DL);
+const save=()=>{P.save('hs_sugg',ST);P.save('hs_sugg_dl',DL)};
+const fmtDate=d=>d.split('-').reverse().join('/');
+const isRev=s=>s.revealed||(ST[s.id]&&ST[s.id].revealed);
+function timer(ms){ms=Math.max(0,ms);const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),sc=t%60;
+  return [h,m,sc].map(n=>String(n).padStart(2,'0')).join(':')}
+function cardHtml(s){
+  const c=D.cand(s.candId),st=ST[s.id]||{},rev=isRev(s),act=st.act;
+  let meta='<div class="meta"><span class="badge gold">הצעה מס\' '+s.num+'</span><span class="muted">'+fmtDate(s.date)+'</span>';
+  /* המקור מוצג רק בהצעה אחת, שבה הצד השני הפעיל חיווי */
+  if(s.id==='g1')meta+='<span class="badge">מקור: '+esc(s.source)+' (הצד השני הפעיל חיווי)</span>';
+  if(rev&&!act)meta+='<span class="timer" data-id="'+s.id+'" aria-label="זמן שנותר להחלטה"></span>';
+  meta+='</div>';
+  let acts;
+  if(act){
+    const sh=st.sh?D.shadchanim.find(x=>x.id===st.sh):null;
+    acts='<div class="done '+(act==='continue'?'':'neutral')+'" style="flex:1 1 100%">'+LABEL[act]+(act==='continue'&&sh?esc(sh.name):'')+'</div><button class="btn ghost sm" data-a="undo" type="button">ביטול הפעולה</button>';
+  }else if(!rev){
+    acts='<div class="lock" style="flex:1 1 100%">פרטי המועמד/ת יחשפו כשתהיה התעניינות הדדית.</div><button class="btn sm" data-a="reveal" type="button">הדגמת חשיפה</button>';
+  }else{
+    acts='<button class="btn sm" data-a="continue" type="button">המשך</button><button class="btn ghost sm" data-a="defer" type="button">דחה להמשך</button><button class="btn ghost sm" data-a="drop" type="button">הורד</button><button class="btn ghost sm" data-a="details" type="button">בקש השלמת פרטים</button>';
+  }
+  return '<div class="sug" data-sid="'+s.id+'">'+meta+HS.candCard(c,{reveal:rev,actions:acts})+'</div>';
+}
+function render(){
+  const act=sugs.filter(s=>!(ST[s.id]&&ST[s.id].act==='drop')).length;
+  document.getElementById('cnt').textContent=act+' הצעות פעילות (מתוך עד 6 במקביל)';
+  list.innerHTML=sugs.map(cardHtml).join('');
+  tick();
+}
+function tick(){
+  document.querySelectorAll('.timer').forEach(e=>{const ms=(DL[e.dataset.id]||0)-Date.now();
+    e.textContent='נותרו '+timer(ms)+' להחלטה';e.classList.toggle('low',ms<4*3600000)});
+}
+setInterval(tick,1000);
+function chooseShadchan(id){
+  P.modal({title:'בחירת שדכן להמשך השידוך',body:
+    '<p class="muted" style="margin-top:0">מי שהתעניין ראשון בוחר שדכן מהמאגר. דמי שידוך משולמים רק אם השידוך נסגר.</p><form id="shf"><div role="radiogroup" aria-label="רשימת שדכנים">'+
+    D.shadchanim.filter(x=>x.matches>0).map(x=>'<label class="sh-opt"><input type="radio" name="sh" value="'+x.id+'"><span><b>'+esc(x.name)+'</b> <span class="badge gold">'+esc(x.type)+'</span><br><small class="muted">'+esc(x.area)+' · '+esc(x.exp)+' · דירוג '+x.rating+' · דמי שידוך '+x.fee.toLocaleString('en-US')+' ₪ (לכל צד, בתוספת מע"מ)</small></span></label>').join('')+
+    '</div><div class="m-actions"><button class="btn" id="okSh" type="submit" disabled>אישור</button><button class="btn ghost" type="button" data-close>ביטול</button></div></form>',
+  mount(box,close){
+    const ok=box.querySelector('#okSh');
+    box.querySelectorAll('input[name=sh]').forEach(r=>r.onchange=()=>ok.disabled=false);
+    box.querySelector('#shf').onsubmit=e=>{e.preventDefault();
+      const v=box.querySelector('input[name=sh]:checked');if(!v)return;
+      ST[id]=Object.assign(ST[id]||{},{act:'continue',sh:v.value});save();close();
+      const sh=D.shadchanim.find(x=>x.id===v.value);
+      HS.toast('נבחר '+sh.name+'. השדכן יצור איתך קשר');render()};
+  }});
+}
+list.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const id=b.closest('[data-sid]').dataset.sid,a=b.dataset.a;
+  if(a==='continue')return chooseShadchan(id);
+  if(a==='reveal'){ST[id]=Object.assign(ST[id]||{},{revealed:true});DL[id]=Date.now()+12*3600000;save();HS.toast('הפרטים נחשפו. יש 12 שעות להחלטה');}
+  else if(a==='undo'){const r=ST[id]&&ST[id].revealed;ST[id]=r?{revealed:true}:{};save();HS.toast('הפעולה בוטלה')}
+  else{ST[id]=Object.assign(ST[id]||{},{act:a});save();HS.toast({defer:'ההצעה נדחתה להמשך',drop:'ההצעה הורדה',details:'הבקשה להשלמת פרטים נשלחה לצד השני'}[a])}
+  render();
+});
+document.getElementById('consultBtn').onclick=()=>P.modal({title:'פנייה לייעוץ',body:
+  '<form id="cf"><div class="field"><label class="req" for="ctopic">נושא</label><select id="ctopic" required><option value="">בחרו נושא</option><option>התלבטות לגבי הצעה</option><option>בחירת שדכן</option><option>אחרי פגישה</option><option>אחר</option></select></div>'+
+  '<div class="field"><label class="req" for="cphone">טלפון לחזרה</label><input id="cphone" type="tel" inputmode="tel" required pattern="[0-9\\-+ ]{7,}" placeholder="050-0000000"></div>'+
+  '<div class="field"><label for="cmsg">הודעה (אופציונלי)</label><textarea id="cmsg" rows="3"></textarea></div>'+
+  '<div class="m-actions"><button class="btn" type="submit">שליחה</button><button class="btn ghost" type="button" data-close>ביטול</button></div></form>',
+  mount(box,close){box.querySelector('#cf').onsubmit=e=>{e.preventDefault();close();HS.toast('הפנייה התקבלה. נחזור אליך בהקדם')}}});
+render();
+})();
+</script></body></html>

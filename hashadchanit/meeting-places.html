@@ -1,0 +1,24 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>איפה להיפגש</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/public.css"></head><body data-shell="public" data-active="meeting-places" data-title="איפה להיפגש"><main id="main">
+<div class="page-head"><div class="container"><h1>איפה להיפגש</h1><p>מקומות מומלצים לפגישות היכרות, בצניעות ובנעימות</p></div></div>
+<section class="section"><div class="container">
+<form class="card filters" aria-label="סינון מקומות" onsubmit="return false"><div><label for="fArea">אזור</label><select id="fArea"><option value="">הכל</option></select></div><div><label for="fKind">פתוח / מקורה</label><select id="fKind"><option value="">הכל</option><option>פתוח</option><option>מקורה</option></select></div><div><label for="fType">סוג מקום</label><select id="fType"><option value="">הכל</option></select></div><div><label for="fMeet">מספר פגישה</label><select id="fMeet"><option value="">הכל</option></select></div><div><button type="button" class="btn ghost" id="fReset">איפוס</button></div></form>
+<p class="muted" id="count" role="status" aria-live="polite"></p>
+<div class="grid c3" id="list"></div>
+</div></section>
+</main><script src="assets/js/data.js"></script><script src="assets/js/shell.js"></script>
+<script>
+var P=HSDATA.places;
+function fill(id,vals){var s=document.getElementById(id);vals.forEach(function(v){var o=document.createElement("option");o.textContent=v;s.appendChild(o)})}
+function uniq(k){return P.map(function(p){return p[k]}).filter(function(v,i,a){return a.indexOf(v)===i})}
+fill("fArea",uniq("area"));fill("fType",uniq("type"));fill("fMeet",["1","2","3","4","5","6","7","8"]);
+function inRange(r,n){var a=r.split("-").map(Number);return n>=a[0]&&n<=a[1]}
+function render(){
+  var a=fArea.value,k=fKind.value,t=fType.value,m=fMeet.value;
+  var r=P.filter(function(p){return(!a||p.area===a)&&(!k||p.kind===k)&&(!t||p.type===t)&&(!m||inRange(p.meet,+m))});
+  document.getElementById("count").textContent="נמצאו "+r.length+" מקומות";
+  document.getElementById("list").innerHTML=r.length?r.map(function(p){return '<article class="card"><h3>'+HS.esc(p.name)+'</h3><p><span class="badge">'+HS.esc(p.area)+'</span> <span class="badge gold">'+HS.esc(p.kind)+'</span> <span class="badge ok">'+HS.esc(p.type)+'</span></p><p>מתאים לפגישות: <b>'+HS.esc(p.meet)+'</b></p><p class="muted">'+HS.esc(p.note)+'</p></article>'}).join(""):'<p class="card">לא נמצאו מקומות מתאימים. נסו לשנות את הסינון.</p>';
+}
+["fArea","fKind","fType","fMeet"].forEach(function(i){document.getElementById(i).onchange=render});
+document.getElementById("fReset").onclick=function(){["fArea","fKind","fType","fMeet"].forEach(function(i){document.getElementById(i).value=""});render()};
+render();
+</script></body></html>

@@ -1,0 +1,20 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>הרשמה</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/public.css"></head><body data-shell="public" data-active="signup" data-title="הרשמה"><main id="main">
+<div class="page-head"><div class="container"><h1>הרשמה חינם</h1><p>כמה פרטים בסיסיים ואתם בפנים. את הכרטיס המלא תמלאו בשלב הבא.</p></div></div>
+<section class="section"><div class="container"><div class="card form-card"><form id="f" novalidate>
+<div class="field"><label class="req" for="nm">שם מלא</label><input id="nm" required autocomplete="name"><div class="err" id="e-nm"></div></div>
+<div class="row"><div class="field"><label class="req" for="em">אימייל</label><input id="em" type="email" required autocomplete="email"><div class="err" id="e-em"></div></div><div class="field"><label class="req" for="ph">טלפון</label><input id="ph" type="tel" inputmode="tel" required autocomplete="tel" placeholder="05X-XXXXXXX"><div class="err" id="e-ph"></div></div></div>
+<div class="row"><div class="field"><label class="req" for="gd">מגדר</label><select id="gd" required><option value="">בחירה</option><option>בחור</option><option>בחורה</option></select><div class="err" id="e-gd"></div></div><div class="field"><label class="req" for="sc">מגזר</label><select id="sc" required><option value="">בחירה</option></select><div class="err" id="e-sc"></div></div></div>
+<div class="row"><div class="field"><label class="req" for="pw">סיסמה</label><input id="pw" type="password" required autocomplete="new-password" aria-describedby="pwh"><div class="muted" id="pwh" style="font-size:.85rem">לפחות 8 תווים, כולל אות וספרה</div><div class="err" id="e-pw"></div></div><div class="field"><label class="req" for="pw2">אימות סיסמה</label><input id="pw2" type="password" required autocomplete="new-password"><div class="err" id="e-pw2"></div></div></div>
+<div class="field"><label class="check"><input type="checkbox" id="tm"> אני מאשר/ת את <a href="terms.html" target="_blank">התקנון</a> ואת <a href="privacyPolicy.html" target="_blank">מדיניות הפרטיות</a></label><div class="err" id="e-tm"></div></div>
+<button class="btn gold" type="submit" style="width:100%;justify-content:center">הרשמה והמשך למילוי הכרטיס</button>
+<p class="muted" style="text-align:center;margin-bottom:0">כבר רשומים? <a href="suggestions.html">לאזור האישי</a></p></form></div></div></section>
+</main><script src="assets/js/data.js"></script><script src="assets/js/shell.js"></script>
+<script>
+HSDATA.sectors.forEach(function(s){var o=document.createElement("option");o.textContent=s;document.getElementById("sc").appendChild(o)});
+function chk(id,ok,msg){var i=document.getElementById(id);document.getElementById("e-"+id).textContent=ok?"":msg;i.setAttribute("aria-invalid",!ok);return ok}
+document.getElementById("f").onsubmit=function(e){e.preventDefault();
+  var r=[chk("nm",nm.value.trim().length>1,"נא להזין שם מלא"),chk("em",/^\S+@\S+\.\S+$/.test(em.value.trim()),"כתובת אימייל לא תקינה"),chk("ph",/^0\d{1,2}-?\d{7}$/.test(ph.value.trim()),"מספר טלפון לא תקין"),chk("gd",!!gd.value,"נא לבחור מגדר"),chk("sc",!!sc.value,"נא לבחור מגזר"),chk("pw",/^(?=.*[A-Za-zא-ת])(?=.*\d).{8,}$/.test(pw.value),"סיסמה חלשה מדי"),chk("pw2",pw2.value===pw.value&&!!pw2.value,"הסיסמאות אינן תואמות")];
+  var t=tm.checked;document.getElementById("e-tm").textContent=t?"":"יש לאשר את התקנון";
+  if(r.every(Boolean)&&t){HS.toast("נרשמת בהצלחה! מעבירים למילוי הכרטיס...");setTimeout(function(){location.href="my-card.html"},1200)}
+  else{var f=document.querySelector("[aria-invalid=true]");if(f)f.focus()}};
+</script></body></html>
