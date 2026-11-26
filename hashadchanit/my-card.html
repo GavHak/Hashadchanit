@@ -90,7 +90,7 @@ function build(){
       const parts=[];let cur=[];
       s.f.forEach(f=>{
         if(f.type==='avatar'||f.type==='list'||f.full){if(cur.length)parts.push('<div class="row">'+cur.join('')+'</div>');cur=[];
-          parts.push(f.type==='avatar'?'<fieldset class="avatars field"><legend>תמונת פרופיל (אייקון)</legend>'+AV.map(a=>'<label><input type="radio" name="avatar" value="'+a+'"><span aria-hidden="true">'+a+'</span><span class="sr-only" style="position:absolute;left:-9999px">אייקון '+a+'</span></label>').join('')+'</fieldset>':
+          parts.push(f.type==='avatar'?'<fieldset class="avatars field"><legend>תמונת פרופיל (אייקון)</legend>'+AV.map(a=>'<label><input type="radio" name="avatar" value="'+a+'"><span aria-hidden="true">'+a+'</span><span class="sr-only">אייקון '+a+'</span></label>').join('')+'</fieldset>':
             f.type==='list'?listHtml(f):'<div class="field">'+fieldHtml(f)+'</div>')}
         else cur.push(fieldHtml(f));
       });

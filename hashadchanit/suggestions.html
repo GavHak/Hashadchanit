@@ -65,7 +65,7 @@ function chooseShadchan(id){
       const v=box.querySelector('input[name=sh]:checked');if(!v)return;
       ST[id]=Object.assign(ST[id]||{},{act:'continue',sh:v.value});save();close();
       const sh=D.shadchanim.find(x=>x.id===v.value);
-      HS.toast('נבחר '+sh.name+'. השדכן יצור איתך קשר');render()};
+      HS.toast('השדכן שנבחר: '+sh.name+'. יצרו איתך קשר בקרוב');render()};
   }});
 }
 list.addEventListener('click',e=>{
