@@ -5,7 +5,7 @@
 const S=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 const body=document.body, mode=body.dataset.shell||'public', active=body.dataset.active||'';
 const logoSvg='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 35C9 27 4 21 4 14a8 8 0 0 1 16-2 8 8 0 0 1 16 2c0 7-5 13-16 21z" fill="currentColor"/></svg>';
-const pub=[['index','בית'],['user-guide','איך זה עובד?'],['subscriptions','תוכנית השותפים'],['meeting-places','איפה להיפגש'],['matchmaking-professionals','יועצים ושדכנים'],['articles','טיפים ומאמרים'],['daat-torah','דעת תורה'],['engagements-ads','מאורסים'],['jobs','דרושים'],['contact-us','צור קשר']];
+const pub=[['index','בית'],['user-guide','איך זה עובד?'],['subscriptions','תוכנית השותפים'],['meeting-places','איפה להיפגש'],['articles','טיפים ומאמרים'],['daat-torah','דעת תורה'],['engagements-ads','מאורסים'],['jobs','דרושים'],['contact-us','צור קשר']];
 const appNav=[['my-card','📝','הרזומה שלי'],['search','🔍','חיפוש שידוך'],['my_favorites','⭐','המועדפים שלי'],['hidden-candidates','🙈','מועמדים/ות שהסתרתי'],['suggestions','💌','הצעות'],['suggestions-history','🕘','היסטוריית הצעות'],['send-to-friend','🎁','שלחתי לחבר']];
 const main=document.getElementById('main'); if(!main) return;
 main.setAttribute('tabindex','-1');
